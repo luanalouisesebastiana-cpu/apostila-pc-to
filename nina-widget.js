@@ -16,12 +16,12 @@ const box=document.createElement("div");box.id="nina-box";
 box.innerHTML='<div id="nina-head">Nina · Apostila PC-TO</div><div id="nina-chat"></div><form id="nina-form"><input id="nina-in" placeholder="Escreve aqui..." autocomplete="off"><button id="nina-send">Enviar</button></form>';
 document.body.append(btn,box);
 const chat=box.querySelector("#nina-chat"),input=box.querySelector("#nina-in");
-let etapa="nome",lead={},abriu=false;
+let etapa="nome",lead={},abriu=false,historico=[];
 function esc(t){return String(t).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
 function seguro(t){return esc(t).split(CHECKOUT).join('<a href="'+CHECKOUT+'" target="_blank" rel="noopener">'+CHECKOUT+'</a>');}
 function bolha(t,c){const d=document.createElement("div");d.className="nb "+c;d.innerHTML=seguro(t);chat.appendChild(d);chat.scrollTop=1e9;}
 btn.onclick=()=>{box.style.display=box.style.display==="flex"?"none":"flex";
- if(!abriu){abriu=true;bolha("Oi! Eu sou a Nina, da Kovantu. Te ajudo a decidir se a apostila do PC-TO serve pra ti — sem enrolação. Qual teu nome?","nina");}input.focus();};
+ if(!abriu){abriu=true;const oi="Oi! Eu sou a Nina, da Kovantu. Tô aqui pra conversar contigo sobre a apostila do PC-TO e tirar qualquer dúvida — sem enrolação. Como tu se chama?";bolha(oi,"nina");historico.push({role:"assistant",content:oi});}input.focus();};
 const OBJ=[[/caro|preço|desconto/i,"R$ 19,90 é menos que um lanche — e são 414 páginas focadas no edital, com Informática (17 das 80 questões) destrinchada. No checkout dá pra somar banco de questões (R$ 9,90) e simulado (R$ 12,90), só se quiser."],
 [/cai na prova|garantia|aprova/i,"Sem promessa milagrosa: a apostila foi escrita com IA a partir do edital Cebraspe, com questões autorais no estilo da banca. Ela organiza o que estudar — quem aprova é o teu estudo. Se isso não te serve, melhor não comprar."],
 [/confia|golpe|seguro/i,"Pagamento é pelo checkout da Cakto (Pix/cartão), produtor Kovantu Digital, acesso liberado na hora na área de membros. Eu nunca peço senha nem dado de cartão aqui."],
@@ -31,8 +31,8 @@ function enviarLead(){const f=new FormData();for(const k in ENTRY)f.append(ENTRY
 box.querySelector("#nina-form").onsubmit=async e=>{e.preventDefault();const v=input.value.trim();if(!v)return;input.value="";bolha(v,"eu");
  if(etapa==="fim"||(etapa!=="whatsapp"&&(v.includes("?")||/dúvida|duvida|como|quanto|quando|onde|qual|por ?que/i.test(v)))){
    bolha("...","nina");const espera=chat.lastChild;
-   try{const r=await fetch(IA,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({msg:v})}).then(r=>r.json());
-   espera.innerHTML=seguro(String(r.resposta||""));}
+   try{const r=await fetch(IA,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({msg:v,historico})}).then(r=>r.json());
+   espera.innerHTML=seguro(String(r.resposta||""));historico.push({role:"user",content:v},{role:"assistant",content:String(r.resposta||"")});const num=v.replace(/\D/g,"");if(num.length>=10&&num.length<=13&&!lead.whatsapp){lead.whatsapp=num;lead.nome=lead.nome||"";enviarLead();}}
    catch{espera.textContent="Não consegui responder agora. Checkout: "+CHECKOUT;}
    chat.scrollTop=1e9;return;}
  for(const[p,r]of OBJ)if(p.test(v)){bolha(r,"nina");return;}
