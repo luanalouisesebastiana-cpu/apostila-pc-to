@@ -17,7 +17,9 @@ box.innerHTML='<div id="nina-head">Nina · Apostila PC-TO</div><div id="nina-cha
 document.body.append(btn,box);
 const chat=box.querySelector("#nina-chat"),input=box.querySelector("#nina-in");
 let etapa="nome",lead={},abriu=false;
-function bolha(t,c){const d=document.createElement("div");d.className="nb "+c;d.innerHTML=t.replace(/(https:\/\/\S+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');chat.appendChild(d);chat.scrollTop=1e9;}
+function esc(t){return String(t).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+function seguro(t){return esc(t).split(CHECKOUT).join('<a href="'+CHECKOUT+'" target="_blank" rel="noopener">'+CHECKOUT+'</a>');}
+function bolha(t,c){const d=document.createElement("div");d.className="nb "+c;d.innerHTML=seguro(t);chat.appendChild(d);chat.scrollTop=1e9;}
 btn.onclick=()=>{box.style.display=box.style.display==="flex"?"none":"flex";
  if(!abriu){abriu=true;bolha("Oi! Eu sou a Nina, da Kovantu. Te ajudo a decidir se a apostila do PC-TO serve pra ti — sem enrolação. Qual teu nome?","nina");}input.focus();};
 const OBJ=[[/caro|preço|desconto/i,"R$ 19,90 é menos que um lanche — e são 414 páginas focadas no edital, com Informática (17 das 80 questões) destrinchada. No checkout dá pra somar banco de questões (R$ 9,90) e simulado (R$ 12,90), só se quiser."],
@@ -30,7 +32,7 @@ box.querySelector("#nina-form").onsubmit=async e=>{e.preventDefault();const v=in
  if(etapa==="fim"||(etapa!=="whatsapp"&&(v.includes("?")||/dúvida|duvida|como|quanto|quando|onde|qual|por ?que/i.test(v)))){
    bolha("...","nina");const espera=chat.lastChild;
    try{const r=await fetch(IA,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({msg:v})}).then(r=>r.json());
-   espera.innerHTML=String(r.resposta||"").replace(/(https:\/\/\S+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');}
+   espera.innerHTML=seguro(String(r.resposta||""));}
    catch{espera.textContent="Não consegui responder agora. Checkout: "+CHECKOUT;}
    chat.scrollTop=1e9;return;}
  for(const[p,r]of OBJ)if(p.test(v)){bolha(r,"nina");return;}
